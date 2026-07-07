@@ -1,0 +1,290 @@
+Quero melhorar a tela do Super Admin e deixar ela realmente com cara de painel administrativo profissional da plataforma.
+
+IMPORTANTE:
+- Não alterar funcionalidades existentes da oficina.
+- Não apagar dados.
+- Não resetar banco.
+- Não remover oficinas, usuários, clientes, orçamentos, OS, pagamentos ou configurações.
+- Não quebrar a Chefe Du Service.
+- Não alterar a lógica de login.
+- Fazer alterações incrementais.
+- Melhorar visual e adicionar ações administrativas necessárias.
+- Manter visual escuro/premium para o Super Admin, mas mais organizado e profissional.
+
+PROBLEMA ATUAL:
+A tela de Super Admin está muito simples.
+Ela mostra cards e uma lista de oficinas, mas o Super Admin quase não tem ações úteis.
+Não parece um painel de gerenciamento real de uma plataforma SaaS multi-oficinas.
+
+OBJETIVO:
+Transformar o /super-admin em um painel completo para gerenciamento da plataforma e das oficinas.
+
+1. Melhorar visual geral do Super Admin
+
+Criar uma interface mais profissional com:
+- Header fixo ou bem destacado.
+- Logo/ícone da plataforma.
+- Título: “Super Admin”
+- Subtítulo: “Gerenciamento da plataforma”
+- Botão “Nova Oficina” bem destacado.
+- Botão “Sair”.
+- Busca global por oficina.
+- Layout escuro premium, com cards bem desenhados.
+- Cards com ícones, números e pequenos subtítulos.
+- Espaçamentos melhores.
+- Lista de oficinas mais completa e organizada.
+- Badges de status.
+- Botões de ação por oficina.
+- Responsividade para notebook e celular.
+
+2. Dashboard do Super Admin
+
+Adicionar cards principais:
+
+- Total de oficinas
+- Oficinas ativas
+- Oficinas inativas
+- Total de usuários
+- Total de clientes
+- Total de veículos
+- Total de orçamentos
+- Total de ordens de serviço
+- Total recebido, se disponível
+- Total a receber, se disponível
+
+Cada card deve ter:
+- Ícone
+- Número
+- Label
+- Pequeno texto explicativo
+- Cor de destaque discreta
+
+3. Abas no Super Admin
+
+Criar navegação por abas ou seções:
+
+- Visão Geral
+- Oficinas
+- Usuários
+- Planos e Limites
+- Identidade Visual
+- Auditoria
+- Configurações da Plataforma
+
+Caso alguma seção ainda não tenha backend completo, criar a tela estruturada com estado “em desenvolvimento”, sem quebrar nada.
+
+4. Lista de oficinas mais completa
+
+Cada oficina deve aparecer em um card ou tabela com:
+
+- Logo ou inicial da oficina
+- Nome da oficina
+- Slug
+- Status: Ativa/Inativa
+- Admin principal
+- E-mail do admin
+- WhatsApp/telefone
+- Quantidade de usuários
+- Quantidade de clientes
+- Quantidade de veículos
+- Quantidade de orçamentos
+- Quantidade de OS
+- Data de criação
+- Plano, se existir
+
+Ações por oficina:
+- Acessar painel da oficina
+- Editar oficina
+- Configurar identidade visual
+- Gerenciar usuários
+- Configurar módulos
+- Configurar limites
+- Ver dados/resumo
+- Ativar/Inativar
+- Copiar link de login da oficina
+- Copiar link público base, se existir
+
+5. Criar/Editar Oficina
+
+Melhorar o formulário “Nova Oficina” e criar edição completa.
+
+Campos:
+- Nome da oficina
+- Slug
+- CNPJ
+- Telefone
+- WhatsApp
+- E-mail
+- Endereço
+- Logo
+- Banner
+- Cor primária
+- Cor secundária
+- Cor de fundo
+- Cor do texto
+- Status: ativa/inativa
+- Plano
+- Limite de usuários
+- Limite de orçamentos
+- Limite de OS
+- Módulos ativos
+
+Administrador da oficina:
+- Nome do admin
+- E-mail do admin
+- Senha inicial, apenas na criação
+- Status do admin
+
+Importante:
+Na edição, não exibir senha antiga e não alterar senha sem ação explícita.
+
+6. Identidade visual por oficina
+
+Criar tela/modal para personalizar a oficina:
+
+- Nome exibido
+- Logo
+- Banner
+- Cor primária
+- Cor secundária
+- Cor de fundo
+- Cor do texto
+- Texto do login
+- Subtítulo do login
+- Texto do portal público
+- WhatsApp principal
+
+Mostrar uma prévia simples da tela de login/portal com as cores escolhidas.
+
+A Chefe Du Service deve manter:
+- Nome Chefe Du Service
+- Vermelho/vinho/escuro/branco
+- Visual premium atual
+
+7. Gerenciar usuários da oficina
+
+No Super Admin, permitir abrir uma oficina e ver usuários dela:
+
+- Nome
+- E-mail
+- Função
+- Status
+- Data de criação
+
+Ações:
+- Criar usuário
+- Editar usuário
+- Ativar/inativar usuário
+- Redefinir senha
+- Alterar função
+
+Funções:
+- Admin da Oficina
+- Funcionário
+- Financeiro, se existir
+- Atendente, se existir
+- Mecânico, se existir
+
+Super Admin não deve ser confundido com usuário comum da oficina.
+
+8. Planos e limites
+
+Criar seção para configurar limites por oficina:
+
+- Limite de usuários
+- Limite de orçamentos por mês
+- Limite de OS por mês
+- Módulos ativos:
+  - Clientes
+  - Veículos
+  - Orçamentos
+  - OS
+  - Vistoria
+  - Fotos
+  - Financeiro
+  - Backup
+  - Relatórios
+  - Link público
+
+Exibir no card da oficina:
+- Plano atual
+- Limites principais
+- Uso atual dos limites
+
+9. Auditoria do Super Admin
+
+Criar seção de auditoria, mesmo que inicial, mostrando ações importantes:
+
+- Oficina criada
+- Oficina editada
+- Oficina ativada/inativada
+- Usuário criado
+- Usuário alterado
+- Super Admin acessou painel de uma oficina
+- Configuração visual alterada
+- Limite alterado
+
+Se ainda não existir tabela de auditoria, preparar estrutura ou exibir logs disponíveis.
+
+10. Acesso ao painel da oficina
+
+Quando o Super Admin clicar em “Acessar painel da oficina”:
+- Entrar no contexto daquela oficina.
+- Mostrar claramente que está visualizando como Super Admin.
+- Exibir aviso no topo:
+  “Você está acessando a oficina X como Super Admin.”
+- Ter botão “Voltar ao Super Admin”.
+- Não misturar dados de oficinas.
+
+11. Segurança
+
+Garantir:
+- Apenas Super Admin acessa /super-admin.
+- Admin de oficina não acessa /super-admin.
+- Funcionário não acessa /super-admin.
+- APIs do Super Admin verificam role de Super Admin.
+- Usuário de uma oficina não consegue editar outra oficina.
+- Dados da Chefe Du Service não aparecem para outra oficina.
+- Nova oficina não herda clientes, orçamentos, OS, pagamentos ou fotos da Chefe Du Service.
+
+12. Acabamento visual específico
+
+Melhorar:
+- Cards superiores
+- Busca
+- Lista de oficinas
+- Botões
+- Badges
+- Ícones
+- Espaçamento
+- Responsividade
+- Estados vazios
+- Loading
+- Mensagens de sucesso/erro
+
+O visual deve parecer um SaaS profissional, não apenas uma página de teste.
+
+13. Validação
+
+Após implementar, validar:
+- /super-admin abre apenas para Super Admin.
+- Chefe Du Service continua funcionando.
+- Dados antigos continuam preservados.
+- Nova oficina pode ser criada.
+- Nova oficina aparece na lista.
+- Nova oficina começa vazia.
+- Acessar painel de oficina funciona.
+- Login personalizado da oficina continua funcionando.
+- Admin da oficina não consegue acessar Super Admin.
+- Funcionário não consegue acessar Super Admin.
+
+Ao final, me entregar:
+- O que foi alterado no visual do Super Admin
+- Quais ações administrativas foram adicionadas
+- Quais rotas foram criadas/alteradas
+- Quais tabelas/campos foram usados
+- Como criar uma nova oficina
+- Como editar identidade visual de uma oficina
+- Como gerenciar usuários da oficina pelo Super Admin
+- Como configurar limites e módulos
+- Confirmação de que nenhum dado antigo foi perdido

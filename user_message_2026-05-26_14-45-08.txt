@@ -1,0 +1,304 @@
+Perfeito. Agora vamos para a Etapa 3: Ordens de Serviço + Vistoria de Entrada do Veículo.
+
+IMPORTANTE:
+- Não recriar o aplicativo.
+- Não apagar banco de dados.
+- Não resetar tabelas.
+- Não remover clientes, veículos, orçamentos, pagamentos, usuários, peças, serviços ou configurações existentes.
+- Não alterar a identidade visual principal.
+- Manter as cores atuais: vermelho, vinho/escuro, branco e tons neutros.
+- Todas as alterações devem ser incrementais.
+- Preservar 100% dos dados atuais:
+  - 78 orçamentos
+  - 486 peças
+  - 50 serviços
+  - 63 pagamentos
+  - 58 clientes
+  - 76 veículos
+  - 11 usuários
+  - 11 oficinas
+
+OBJETIVO:
+Criar o módulo de Ordens de Serviço e uma Vistoria de Entrada completa, integrada aos clientes, veículos e orçamentos existentes.
+
+1. Criar tabela ordens_servico
+Criar uma nova tabela para Ordens de Serviço com os campos:
+- id
+- numero
+- userId ou oficinaId, conforme padrão atual
+- clienteId
+- veiculoId
+- orcamentoId, opcional
+- titulo
+- descricaoProblema
+- diagnostico
+- observacoes
+- status
+  - Aberta
+  - Em diagnóstico
+  - Aguardando orçamento
+  - Aguardando aprovação
+  - Em execução
+  - Aguardando peça
+  - Pronta
+  - Entregue
+  - Cancelada
+- prioridade
+  - Baixa
+  - Média
+  - Alta
+  - Urgente
+- dataEntrada
+- dataPrevisaoEntrega
+- dataEntrega
+- valorPrevisto
+- valorFinal
+- tecnicoResponsavel
+- createdAt
+- updatedAt
+
+2. Criar fluxo Orçamento → Ordem de Serviço
+Na tela de detalhes do orçamento:
+- Adicionar botão “Criar Ordem de Serviço”
+- Esse botão deve criar uma OS vinculada ao orçamento, cliente e veículo
+- Se o orçamento já tiver OS, mostrar botão “Ver Ordem de Serviço”
+- Não duplicar OS para o mesmo orçamento sem confirmação
+- Orçamentos aprovados devem facilitar abertura de OS
+
+3. Criar páginas de Ordens de Serviço
+Criar:
+- /ordens-servico
+- /ordens-servico/nova
+- /ordens-servico/[id]
+- /ordens-servico/[id]/editar
+
+A listagem deve ter:
+- Busca por número, cliente, veículo, placa e status
+- Filtro por status
+- Filtro por prioridade
+- Cards de resumo:
+  - Total de OS
+  - Abertas
+  - Em execução
+  - Aguardando peça
+  - Prontas
+  - Entregues
+- Botões para criar, editar e ver detalhes
+
+4. Criar aba “Vistoria de Entrada” dentro da Ordem de Serviço
+Na página de detalhes da OS, criar abas:
+- Dados da OS
+- Vistoria de Entrada
+- Fotos
+- Avarias
+- Peças com Defeito
+- Orçamento
+- Histórico
+
+5. Criar tabela vistorias
+Campos:
+- id
+- ordemServicoId
+- clienteId
+- veiculoId
+- userId ou oficinaId
+- tipo: entrada
+- quilometragemEntrada
+- nivelCombustivel
+- observacoesGerais
+- status
+  - Rascunho
+  - Finalizada
+  - Assinada
+- createdAt
+- updatedAt
+
+6. Criar tabela fotos_vistoria
+Permitir upload de fotos da entrada do veículo.
+
+Campos:
+- id
+- vistoriaId
+- ordemServicoId
+- url
+- tipoArquivo
+- categoria
+  - Frente
+  - Traseira
+  - Lateral esquerda
+  - Lateral direita
+  - Teto
+  - Interior
+  - Painel
+  - Porta-malas
+  - Motor
+  - Rodas
+  - Pneus
+  - Placa
+  - Peça com defeito
+  - Avaria
+  - Outros
+- descricao
+- visivelCliente
+- createdAt
+
+Funcionalidades:
+- Upload de múltiplas fotos
+- Visualização em galeria
+- Foto ampliada
+- Exclusão apenas se a vistoria ainda não estiver finalizada/assinada
+- Usar storage atual do sistema ou cloud storage já usado para logo
+- Não quebrar upload existente de logo
+
+7. Criar tabela avarias
+Registrar arranhões, amassados e danos encontrados no veículo.
+
+Campos:
+- id
+- vistoriaId
+- ordemServicoId
+- fotoId, opcional
+- tipo
+  - Arranhão
+  - Amassado
+  - Trincado
+  - Quebrado
+  - Peça faltando
+  - Mancha
+  - Desgaste
+  - Outro
+- local
+  - Para-choque dianteiro
+  - Para-choque traseiro
+  - Capô
+  - Porta dianteira esquerda
+  - Porta dianteira direita
+  - Porta traseira esquerda
+  - Porta traseira direita
+  - Paralama
+  - Teto
+  - Porta-malas
+  - Retrovisor
+  - Roda
+  - Pneu
+  - Vidro
+  - Farol
+  - Lanterna
+  - Interior
+  - Motor
+  - Outros
+- gravidade
+  - Leve
+  - Média
+  - Grave
+- descricao
+- createdAt
+- updatedAt
+
+8. Criar tabela pecas_defeito
+Registrar peças com defeito identificadas na entrada ou diagnóstico.
+
+Campos:
+- id
+- ordemServicoId
+- vistoriaId, opcional
+- fotoId, opcional
+- nomePeca
+- codigoPeca, opcional
+- localizacao
+- descricaoDefeito
+- status
+  - Identificada
+  - Aguardando orçamento
+  - Orçada
+  - Aprovada para troca
+  - Reprovada pelo cliente
+  - Substituída
+  - Devolvida ao cliente
+- itemPecaOrcamentoId, opcional
+- createdAt
+- updatedAt
+
+Funcionalidades:
+- Criar peça com defeito
+- Editar peça com defeito
+- Vincular peça com defeito ao orçamento/peça do orçamento
+- Permitir foto vinculada
+- Mostrar peças com defeito na OS
+
+9. Acessórios recebidos
+Criar forma de registrar acessórios recebidos:
+- Chave reserva
+- Manual
+- Documento
+- Macaco
+- Estepe
+- Triângulo
+- Rádio/multimídia
+- Tapetes
+- Outros
+
+Pode ser tabela separada ou campo JSON, desde que seja seguro e fácil de exibir.
+
+10. Vistoria no link público do cliente
+No link público do orçamento/serviço, se existir, permitir mostrar:
+- Fotos liberadas para o cliente
+- Avarias registradas
+- Peças com defeito
+- Dados básicos da vistoria
+- Status da OS
+
+A oficina deve controlar quais fotos ficam visíveis para o cliente.
+
+11. Dashboard
+Atualizar dashboard com:
+- Total de ordens de serviço
+- OS abertas
+- OS em execução
+- OS prontas
+- OS entregues
+- Últimas OS abertas
+
+12. Menu
+Adicionar “Ordens de Serviço” no menu principal ou cabeçalho.
+
+13. Exportação
+Atualizar Backup e Exportação:
+- Exportar Ordens de Serviço
+- Exportar Vistorias
+- Exportar Avarias
+- Exportar Peças com Defeito
+
+14. Segurança
+- Apenas usuários autenticados podem acessar OS e vistorias.
+- Cada usuário/oficina só pode ver seus próprios dados, conforme padrão atual.
+- Proteger APIs por sessão.
+- Não expor fotos privadas sem permissão.
+- Não permitir editar/excluir vistoria finalizada ou assinada, exceto se criar mecanismo de reabertura/admin.
+
+15. Validação obrigatória
+Após implementar, validar:
+- 78 orçamentos continuam aparecendo
+- 486 peças continuam aparecendo
+- 50 serviços continuam aparecendo
+- 63 pagamentos continuam aparecendo
+- 58 clientes continuam aparecendo
+- 76 veículos continuam aparecendo
+- 11 usuários continuam existindo
+- 11 oficinas continuam existindo
+- Nenhum dado antigo foi perdido
+- Orçamentos antigos continuam vinculados a clientes e veículos
+- Nova OS pode ser criada a partir de orçamento
+- Nova OS pode ser criada manualmente
+- Vistoria de entrada pode receber fotos
+- Avarias podem ser registradas
+- Peças com defeito podem ser registradas
+
+Ao final, me entregue:
+- O que foi criado
+- Quais tabelas/campos foram adicionados
+- Quais rotas foram criadas
+- Quais arquivos foram alterados
+- Como criar uma OS
+- Como registrar vistoria/fotos/avarias/peças com defeito
+- Confirmação de que nenhum dado antigo foi perdido

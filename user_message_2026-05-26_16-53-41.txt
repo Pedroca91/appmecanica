@@ -1,0 +1,421 @@
+Preciso que você faça duas coisas em sequência, com muito cuidado:
+
+1. Melhorar e manter personalizada a tela de login da oficina atual “Chefe Du Service”.
+2. Depois criar a estrutura de Super Admin / Multi-oficinas, para eu conseguir criar novas oficinas usando o mesmo sistema, mas com nome, cores, logo e dados separados.
+
+CONTEXTO IMPORTANTE:
+Este sistema já está em uso por uma oficina real chamada “Chefe Du Service”.
+A oficina já possui clientes, veículos, orçamentos, pagamentos, ordens de serviço, vistorias, fotos e configurações salvas.
+Não posso perder nenhum dado.
+A tela atual da Chefe Du Service deve continuar sendo dela, com identidade própria.
+Eu quero conseguir criar outras oficinas no futuro, mas cada uma precisa ter seus próprios dados e sua própria identidade visual.
+
+REGRAS OBRIGATÓRIAS:
+- Não recriar o aplicativo.
+- Não apagar banco de dados.
+- Não resetar tabelas.
+- Não remover clientes, veículos, orçamentos, pagamentos, usuários, OS, vistorias, fotos, avarias, peças com defeito ou configurações existentes.
+- Não transformar a Chefe Du Service em uma tela genérica.
+- Não alterar a identidade visual da Chefe Du Service para outra marca.
+- Todas as alterações devem ser incrementais.
+- A Chefe Du Service deve continuar funcionando normalmente.
+- O login atual deve continuar funcionando.
+- Os dados antigos devem continuar aparecendo.
+- Se precisar alterar o banco, criar campos/tabelas novas sem destruir dados existentes.
+- Antes e depois das alterações, validar contagem dos dados principais.
+
+PARTE 1 — MELHORAR A TELA DE LOGIN DA CHEFE DU SERVICE
+
+A tela de login atual ficou boa, mas quero refinar ainda mais e garantir que ela seja específica da Chefe Du Service.
+
+A tela de login da Chefe Du Service deve manter:
+
+- Nome: Chefe Du Service
+- Estilo: oficina moderna, profissional, premium
+- Cores principais:
+  - vermelho
+  - vinho escuro
+  - preto/escuro
+  - branco
+  - tons neutros
+- Identidade visual própria da oficina
+- Textos voltados para gestão da oficina
+
+Ajustes visuais desejados:
+
+1. Login premium da Chefe Du Service
+- Manter layout dividido em duas áreas no desktop.
+- Lado esquerdo institucional/marketing.
+- Lado direito com card de login moderno.
+- Fundo com degradê vinho escuro/vermelho/preto.
+- Elementos discretos de oficina/mecânica.
+- Cards de benefícios com visual glass/translúcido.
+- Manter aparência profissional e vendável.
+
+2. Lado esquerdo
+Exibir:
+- Logo/ícone da oficina
+- Nome: Chefe Du Service
+- Subtítulo pequeno: Sistema de Gestão
+
+Título principal:
+“Gestão completa para sua oficina”
+
+Subtítulo:
+“Controle orçamentos, clientes, veículos, ordens de serviço, vistorias e financeiro em uma única plataforma.”
+
+Cards de benefícios:
+- Orçamentos profissionais
+- Ordens de serviço
+- Vistoria com fotos
+- Controle financeiro
+
+Cada card deve ter:
+- Ícone
+- Título
+- Texto curto
+- Visual premium, discreto e bem alinhado
+
+3. Card de login
+O card deve conter:
+- Ícone/logo no topo
+- Título: “Acesse sua conta”
+- Subtítulo: “Entre para gerenciar sua oficina”
+- Campo de e-mail com ícone
+- Campo de senha com ícone
+- Botão mostrar/ocultar senha
+- Botão principal: “Entrar”
+- Link “Cadastre-se”, se o fluxo atual existir
+- Mensagem discreta: “Acesso seguro para usuários autorizados.”
+
+4. Acabamento visual
+- Melhorar contraste de todos os textos.
+- Melhorar espaçamentos.
+- Melhorar responsividade.
+- Melhorar hover dos botões.
+- Melhorar bordas, sombras e alinhamentos.
+- Evitar aparência genérica.
+- Não usar azul como cor principal.
+- Usar vermelho/vinho/escuro como identidade da Chefe Du Service.
+
+5. Responsivo
+- No celular, mostrar logo/nome da Chefe Du Service no topo.
+- Card de login bem centralizado.
+- Benefícios podem aparecer abaixo ou ficar ocultos para não poluir.
+- Nada pode ficar cortado.
+
+IMPORTANTE NA PARTE 1:
+Alterar apenas UI/UX da tela de login da Chefe Du Service.
+Não mexer na autenticação, banco, APIs ou dados existentes.
+Não quebrar login atual.
+
+PARTE 2 — CRIAR SUPER ADMIN / MULTI-OFICINAS
+
+Depois de melhorar a tela de login da Chefe Du Service, criar uma estrutura para eu conseguir administrar várias oficinas pelo mesmo sistema.
+
+OBJETIVO:
+Transformar o sistema atual em uma estrutura multi-oficinas, onde a Chefe Du Service continua sendo a primeira oficina, e eu consigo criar outras oficinas novas com o mesmo sistema, mas sem copiar os dados da Chefe Du Service.
+
+O sistema deve funcionar assim:
+
+- Chefe Du Service continua como oficina existente.
+- Eu entro como Super Admin.
+- No Super Admin eu crio uma nova oficina.
+- A nova oficina recebe:
+  - nome próprio
+  - logo próprio
+  - cores próprias
+  - WhatsApp próprio
+  - dados próprios
+  - administrador próprio
+  - login próprio
+- A nova oficina começa vazia, sem clientes, sem orçamentos, sem OS e sem pagamentos da Chefe Du Service.
+- A estrutura do sistema é a mesma, mas os dados são separados.
+
+1. Criar painel Super Admin
+
+Criar rota:
+/super-admin
+
+O Super Admin deve conseguir:
+- Ver todas as oficinas cadastradas.
+- Criar nova oficina.
+- Editar oficina.
+- Ativar/desativar oficina.
+- Acessar painel de uma oficina.
+- Ver resumo por oficina:
+  - clientes
+  - veículos
+  - orçamentos
+  - ordens de serviço
+  - pagamentos/financeiro
+- Configurar identidade visual de cada oficina.
+- Configurar limites e módulos de cada oficina.
+
+2. Super Admin separado dos usuários das oficinas
+
+Criar ou ajustar controle de papéis:
+- Super Admin: acessa tudo
+- Admin da Oficina: acessa somente a própria oficina
+- Usuário da Oficina: acessa somente módulos permitidos da própria oficina
+
+Usuário comum não pode acessar:
+/super-admin
+
+Admin da oficina também não pode acessar:
+/super-admin
+
+3. Ajustar tabela oficinas para ser tenant
+
+A tabela oficinas já existe. Ajustar de forma incremental para funcionar como base multi-oficinas.
+
+Campos desejados:
+- id
+- nome
+- slug
+- cnpj
+- telefone
+- whatsapp
+- email
+- endereco
+- logoPath ou logoUrl
+- bannerPath ou bannerUrl
+- corPrimaria
+- corSecundaria
+- corFundo
+- corTexto
+- dominioPersonalizado, opcional
+- ativo
+- plano, opcional
+- limiteUsuarios
+- limiteOrcamentos
+- limiteOS
+- modulosAtivos, JSON opcional
+- textoLoginTitulo, opcional
+- textoLoginSubtitulo, opcional
+- createdAt
+- updatedAt
+
+IMPORTANTE:
+A oficina atual Chefe Du Service deve continuar sendo o registro principal.
+
+4. Vincular dados existentes à Chefe Du Service
+
+Garantir que todos os dados atuais fiquem ligados à oficina Chefe Du Service.
+
+Vincular à oficina atual:
+- Clientes
+- Veículos
+- Orçamentos
+- Pagamentos
+- Ordens de Serviço
+- Vistorias
+- Fotos
+- Avarias
+- Peças com defeito
+- Usuários
+- Configurações
+
+Se alguma tabela ainda usa apenas userId, manter compatibilidade, mas adicionar oficinaId quando necessário.
+
+Não remover campos antigos agora.
+Não quebrar dados antigos.
+
+5. Isolamento por oficina
+
+A partir de agora:
+- Usuário da Chefe Du Service só vê dados da Chefe Du Service.
+- Usuário de uma nova oficina só vê dados da nova oficina.
+- Super Admin vê tudo.
+- APIs devem filtrar por oficinaId.
+- Páginas internas devem respeitar oficinaId.
+- Links públicos devem carregar a oficina correta pelo token, slug ou relação da OS/orçamento.
+
+6. Login personalizado por oficina
+
+Manter:
+/login
+
+Criar também:
+/entrar/[slug]
+
+Exemplos:
+/entrar/chefe-du-service
+/entrar/nova-oficina
+
+Cada login deve usar:
+- nome da oficina
+- logo da oficina
+- cores da oficina
+- textos personalizados da oficina
+
+A tela da Chefe Du Service deve continuar com:
+- Chefe Du Service
+- vermelho/vinho/escuro/branco
+- visual premium atual melhorado
+
+Uma nova oficina deve poder ter:
+- outro nome
+- outras cores
+- outro logo
+- outro WhatsApp
+- outros textos
+
+7. Criar nova oficina pelo Super Admin
+
+No painel Super Admin, criar botão:
+“Nova Oficina”
+
+Formulário:
+- Nome da oficina
+- Slug/URL
+- CNPJ
+- Telefone
+- WhatsApp
+- Email
+- Endereço
+- Logo
+- Banner
+- Cor primária
+- Cor secundária
+- Cor de fundo
+- Cor do texto
+- Nome do administrador
+- Email do administrador
+- Senha inicial do administrador
+- Módulos ativos
+- Limite de usuários
+- Limite de orçamentos
+- Limite de OS
+
+Ao criar nova oficina:
+- Criar registro na tabela oficinas
+- Criar usuário admin dessa oficina
+- Criar configurações padrão
+- Criar categorias financeiras padrão, se existirem
+- Criar estrutura base necessária
+- Não copiar dados operacionais da Chefe Du Service
+
+NÃO copiar:
+- clientes
+- veículos
+- orçamentos
+- pagamentos
+- ordens de serviço
+- vistorias
+- fotos
+- avarias
+- peças com defeito
+- histórico
+
+8. Clonar configurações base
+
+Adicionar opção:
+“Usar configurações base da Chefe Du Service”
+
+Quando marcada, deve copiar apenas:
+- módulos ativos
+- estrutura de menus
+- textos padrão
+- configurações visuais base, se o usuário quiser
+- categorias financeiras padrão
+
+Mas deve permitir trocar:
+- nome
+- logo
+- cores
+- WhatsApp
+- telefone
+- email
+- endereço
+
+Nunca copiar dados operacionais da Chefe Du Service.
+
+9. Painel de cada oficina
+
+Cada oficina deve ver:
+- nome próprio no topo
+- logo própria
+- cores próprias
+- dashboard próprio
+- clientes próprios
+- veículos próprios
+- orçamentos próprios
+- OS próprias
+- vistorias próprias
+- financeiro próprio
+- configurações próprias
+
+10. Tela de configuração da oficina
+
+No painel de cada oficina, permitir configurar:
+- Nome
+- Logo
+- Banner
+- Cores
+- WhatsApp
+- Telefone
+- Email
+- Endereço
+- Textos da tela de login
+- Textos do link público
+- Módulos visíveis, quando permitido
+
+11. Segurança
+
+- Proteger rotas do Super Admin.
+- Proteger APIs do Super Admin.
+- Usuário de uma oficina não pode acessar dados de outra.
+- Não confiar apenas no frontend.
+- Filtrar dados por oficinaId no backend.
+- Links públicos só mostram dados permitidos.
+- Fotos internas continuam privadas.
+- Dados financeiros não podem aparecer publicamente.
+
+12. Validação obrigatória
+
+Antes e depois da alteração, validar que os dados da Chefe Du Service continuam preservados.
+
+Validar contagem:
+- Orçamentos
+- Clientes
+- Veículos
+- Pagamentos
+- Ordens de Serviço
+- Vistorias
+- Fotos
+- Avarias
+- Peças com defeito
+- Usuários
+- Oficinas
+
+Depois da implementação:
+- Login atual continua funcionando.
+- Login /entrar/chefe-du-service funciona com visual da Chefe Du Service.
+- Dashboard da Chefe Du Service mostra os dados antigos.
+- Super Admin consegue criar nova oficina.
+- Nova oficina entra vazia.
+- Nova oficina não vê dados da Chefe Du Service.
+- Chefe Du Service não vê dados da nova oficina.
+- Super Admin consegue acessar ambas.
+
+13. Resultado esperado
+
+Ao final, eu quero:
+
+- Tela de login da Chefe Du Service bonita, premium e personalizada.
+- Chefe Du Service funcionando normalmente com todos os dados antigos.
+- Painel Super Admin criado.
+- Possibilidade de criar novas oficinas.
+- Cada oficina com login, cores, logo e dados próprios.
+- Dados totalmente separados por oficina.
+- Nenhum dado antigo perdido.
+
+Ao finalizar, me entregar um resumo com:
+- O que foi alterado na tela de login da Chefe Du Service
+- Como acessar o Super Admin
+- Como criar uma nova oficina
+- Como acessar o login personalizado de cada oficina
+- Quais tabelas/campos foram adicionados
+- Como os dados antigos foram vinculados à Chefe Du Service
+- Confirmação de que nenhum dado antigo foi perdido
