@@ -1,0 +1,127 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Tema personalizado para Oficina Mecânica */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
+    
+    /* Cores personalizadas do usuário (configuradas dinamicamente) */
+    --cor-primaria: #dc2626;
+    --cor-secundaria: #000000;
+    
+    /* Vermelho principal (inspirado no logo Chefe Du) - padrão */
+    --primary: 0 85% 50%;
+    --primary-foreground: 0 0% 98%;
+    
+    /* Cinza/Preto secundário */
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 0 0% 98%;
+    
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 46%;
+    
+    /* Vermelho mais suave para destaque */
+    --accent: 0 70% 45%;
+    --accent-foreground: 0 0% 98%;
+    
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 0 85% 50%;
+    
+    /* Chart colors para gráficos */
+    --chart-1: 0 85% 50%;
+    --chart-2: 0 70% 45%;
+    --chart-3: 0 0% 25%;
+    --chart-4: 0 0% 45%;
+    --chart-5: 0 60% 55%;
+    
+    /* Cores customizadas Chefe Du */
+    --chefe-du-red: 0 85% 50%;
+    --chefe-du-dark: 0 0% 15%;
+    --chefe-du-light-red: 0 70% 60%;
+    
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground;
+  }
+  
+  /* Estilo personalizado para botões e elementos da oficina */
+  .oficina-gradient {
+    background: linear-gradient(135deg, hsl(0, 85%, 50%) 0%, hsl(0, 0%, 15%) 100%);
+  }
+  
+  .oficina-shadow {
+    box-shadow: 0 4px 6px -1px rgba(220, 38, 38, 0.15), 0 2px 4px -1px rgba(220, 38, 38, 0.08);
+  }
+  
+  .oficina-card {
+    @apply bg-card border border-border rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200;
+  }
+  
+  /* Tema Chefe Du - Gradiente vermelho/preto */
+  .chefe-du-gradient {
+    background: linear-gradient(135deg, hsl(0, 85%, 50%) 0%, hsl(0, 0%, 10%) 100%);
+  }
+  
+  .chefe-du-card {
+    @apply bg-card border-2 border-red-600/20 rounded-lg shadow-sm hover:shadow-lg hover:border-red-600/40 transition-all duration-200;
+  }
+  
+  .chefe-du-button {
+    @apply bg-red-600 hover:bg-red-700 text-white font-semibold transition-all duration-200;
+  }
+  
+  /* Animações suaves */
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease-in-out;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .animate-count-up {
+    animation: countUp 1s ease-out;
+  }
+  
+  @keyframes countUp {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+}
+
+/* Scrollbar personalizada */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(0, 0%, 96%);
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(0, 85%, 50%);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(0, 85%, 40%);
+}

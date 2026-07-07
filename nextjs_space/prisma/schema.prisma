@@ -1,0 +1,439 @@
+// Schema para Sistema de Orçamentos - Oficina Mecânica (Multi-Tenant)
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+    output = "/home/ubuntu/oficina_orcamento/nextjs_space/node_modules/.prisma/client"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+// Modelos de Autenticação
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  password      String?
+  image         String?
+  role          String    @default("user") // super_admin, admin, user
+  oficinaId     String?   // Oficina à qual este usuário pertence
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  accounts      Account[]
+  sessions      Session[]
+  oficinaPropria Oficina?  @relation("OficinaOwner")
+  oficina       Oficina?  @relation("OficinaMembers", fields: [oficinaId], references: [id])
+  orcamentos    Orcamento[]
+  clientes      Cliente[]
+  veiculos      Veiculo[]
+  ordensServico OrdemServico[]
+
+  @@map("users")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+model Oficina {
+  id                    String   @id @default(cuid())
+  userId                String?  @unique  // Admin/owner da oficina (backward compat)
+  slug                  String?  @unique  // URL slug para login personalizado
+  nome                  String
+  cnpj                  String?
+  telefone              String?
+  whatsapp              String?
+  email                 String?
+  endereco              String?
+  logoPath              String?  // cloud_storage_path
+  bannerPath            String?  // cloud_storage_path
+  corPrimaria           String?  @default("#dc2626")
+  corSecundaria         String?  @default("#000000")
+  corFundo              String?  @default("#1a0a0a")
+  corTexto              String?  @default("#ffffff")
+  dominioPersonalizado  String?
+  ativo                 Boolean  @default(true)
+  plano                 String?  @default("basico")
+  limiteUsuarios        Int      @default(5)
+  limiteOrcamentos      Int      @default(0) // 0 = ilimitado
+  limiteOS              Int      @default(0) // 0 = ilimitado
+  modulosAtivos         Json?    // JSON array of active modules
+  textoLoginTitulo      String?
+  textoLoginSubtitulo   String?
+  prazoValidadePadrao   Int      @default(15)
+  observacoesPadrao     String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  user                  User?    @relation("OficinaOwner", fields: [userId], references: [id], onDelete: SetNull)
+  usuarios              User[]   @relation("OficinaMembers")
+  clientes              Cliente[]
+  veiculos              Veiculo[]
+  orcamentos            Orcamento[]
+  ordensServico         OrdemServico[]
+
+  @@map("oficinas")
+}
+
+model Cliente {
+  id              String    @id @default(cuid())
+  userId          String
+  oficinaId       String?
+  nome            String
+  telefone        String?
+  email           String?
+  cpfCnpj         String?
+  endereco        String?
+  observacoes     String?
+  ativo           Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  oficina         Oficina?  @relation(fields: [oficinaId], references: [id], onDelete: SetNull)
+  veiculos        Veiculo[]
+  orcamentos      Orcamento[]
+  ordensServico   OrdemServico[]
+
+  @@map("clientes")
+}
+
+model Veiculo {
+  id              String    @id @default(cuid())
+  userId          String
+  oficinaId       String?
+  clienteId       String
+  placa           String?
+  marca           String?
+  modelo          String
+  ano             String?
+  cor             String?
+  quilometragem   String?
+  observacoes     String?
+  ativo           Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  oficina         Oficina?  @relation(fields: [oficinaId], references: [id], onDelete: SetNull)
+  cliente         Cliente   @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  orcamentos      Orcamento[]
+  ordensServico   OrdemServico[]
+
+  @@map("veiculos")
+}
+
+model Orcamento {
+  id                  String   @id @default(cuid())
+  userId              String
+  oficinaId           String?
+  numero              String
+  
+  // Dados do Cliente (campos legados - mantidos para compatibilidade)
+  clienteNome         String
+  clienteTelefone     String?
+  clienteEmail        String?
+  
+  // Dados do Veículo (campos legados - mantidos para compatibilidade)
+  veiculoModelo       String
+  veiculoPlaca        String?
+  
+  // Novos vínculos estruturados (opcionais para compatibilidade)
+  clienteId           String?
+  veiculoId           String?
+  
+  // Dados do Orçamento
+  valorMaoObra        Decimal  @default(0) @db.Decimal(10,2)
+  prazoValidade       Int      // dias
+  observacoes         String?
+  
+  // Cálculos
+  subtotalServicos    Decimal  @default(0) @db.Decimal(10,2)
+  subtotalPecas       Decimal  @default(0) @db.Decimal(10,2)
+  valorTotal          Decimal  @default(0) @db.Decimal(10,2)
+  
+  // Status e controle
+  status              StatusOrcamento @default(PENDENTE)
+  publicToken          String?  @unique  // Token para link público do orçamento
+  
+  // Aprovação pelo cliente (via link público)
+  aprovadoEm           DateTime?
+  aprovadoPor          String?   // Nome/identificação de quem aprovou
+  aprovadoIP           String?
+  aprovadoDispositivo  String?
+  comentarioCliente    String?   @db.Text
+  
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  
+  // Relacionamentos
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  oficina             Oficina? @relation(fields: [oficinaId], references: [id], onDelete: SetNull)
+  cliente             Cliente? @relation(fields: [clienteId], references: [id], onDelete: SetNull)
+  veiculo             Veiculo? @relation(fields: [veiculoId], references: [id], onDelete: SetNull)
+  servicos            ItemServico[]
+  pecas               ItemPeca[]
+  pagamentos          Pagamento[]
+  ordensServico       OrdemServico[]
+
+  @@unique([userId, numero])
+  @@map("orcamentos")
+}
+
+model Pagamento {
+  id                  String   @id @default(cuid())
+  orcamentoId         String
+  valorRecebido       Decimal  @db.Decimal(10,2)
+  dataRecebimento     DateTime @default(now())
+  metodoPagamento     String
+  observacoes         String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  
+  orcamento           Orcamento @relation(fields: [orcamentoId], references: [id], onDelete: Cascade)
+  
+  @@map("pagamentos")
+}
+
+model ItemServico {
+  id              String    @id @default(cuid())
+  orcamentoId     String
+  descricao       String
+  quantidade      Int       @default(1)
+  valorUnitario   Decimal   @db.Decimal(10,2)
+  subtotal        Decimal   @db.Decimal(10,2)
+  
+  orcamento       Orcamento @relation(fields: [orcamentoId], references: [id], onDelete: Cascade)
+  
+  @@map("itens_servicos")
+}
+
+model ItemPeca {
+  id              String    @id @default(cuid())
+  orcamentoId     String
+  descricao       String
+  quantidade      Int       @default(1)
+  valorUnitario   Decimal   @db.Decimal(10,2)
+  subtotal        Decimal   @db.Decimal(10,2)
+  
+  orcamento       Orcamento @relation(fields: [orcamentoId], references: [id], onDelete: Cascade)
+  
+  @@map("itens_pecas")
+}
+
+enum StatusOrcamento {
+  PENDENTE
+  ENVIADO
+  APROVADO
+  REPROVADO
+  CANCELADO
+  REJEITADO
+}
+
+enum StatusOS {
+  ABERTA
+  EM_DIAGNOSTICO
+  AGUARDANDO_ORCAMENTO
+  AGUARDANDO_APROVACAO
+  EM_EXECUCAO
+  AGUARDANDO_PECA
+  PRONTA
+  ENTREGUE
+  CANCELADA
+}
+
+enum PrioridadeOS {
+  BAIXA
+  MEDIA
+  ALTA
+  URGENTE
+}
+
+enum StatusVistoria {
+  RASCUNHO
+  FINALIZADA
+  ASSINADA
+}
+
+model OrdemServico {
+  id                    String       @id @default(cuid())
+  userId                String
+  oficinaId             String?
+  numero                String
+  clienteId             String
+  veiculoId             String
+  orcamentoId           String?
+  titulo                String
+  descricaoProblema     String?      @db.Text
+  diagnostico           String?      @db.Text
+  observacoes           String?      @db.Text
+  status                StatusOS     @default(ABERTA)
+  prioridade            PrioridadeOS @default(MEDIA)
+  dataEntrada           DateTime     @default(now())
+  dataPrevisaoEntrega   DateTime?
+  dataEntrega           DateTime?
+  valorPrevisto         Decimal?     @db.Decimal(10,2)
+  valorFinal            Decimal?     @db.Decimal(10,2)
+  tecnicoResponsavel    String?
+  acessoriosRecebidos   String?      @db.Text
+  publicToken           String?      @unique
+  
+  // Aprovação pelo cliente (via link público)
+  aprovadoEm           DateTime?
+  aprovadoPor          String?   // Nome/identificação de quem aprovou
+  aprovadoIP           String?
+  aprovadoDispositivo  String?
+  comentarioCliente    String?   @db.Text
+  
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  user                  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  oficina               Oficina?     @relation(fields: [oficinaId], references: [id], onDelete: SetNull)
+  cliente               Cliente      @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  veiculo               Veiculo      @relation(fields: [veiculoId], references: [id], onDelete: Cascade)
+  orcamento             Orcamento?   @relation(fields: [orcamentoId], references: [id], onDelete: SetNull)
+  vistorias             Vistoria[]
+  fotosVistoria         FotoVistoria[]
+  avarias               Avaria[]
+  pecasDefeito          PecaDefeito[]
+
+  @@unique([userId, numero])
+  @@map("ordens_servico")
+}
+
+model Vistoria {
+  id                    String         @id @default(cuid())
+  ordemServicoId        String
+  clienteId             String
+  veiculoId             String
+  userId                String
+  tipo                  String         @default("entrada")
+  quilometragemEntrada  String?
+  nivelCombustivel      String?
+  observacoesGerais     String?        @db.Text
+  status                StatusVistoria @default(RASCUNHO)
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  ordemServico          OrdemServico   @relation(fields: [ordemServicoId], references: [id], onDelete: Cascade)
+  fotos                 FotoVistoria[]
+  avarias               Avaria[]
+  pecasDefeito          PecaDefeito[]
+
+  @@map("vistorias")
+}
+
+model FotoVistoria {
+  id                    String       @id @default(cuid())
+  vistoriaId            String?
+  ordemServicoId        String
+  url                   String
+  tipoArquivo           String?      @default("image/jpeg")
+  categoria             String       @default("Outros")
+  descricao             String?
+  visivelCliente        Boolean      @default(false)
+  createdAt             DateTime     @default(now())
+
+  vistoria              Vistoria?    @relation(fields: [vistoriaId], references: [id], onDelete: SetNull)
+  ordemServico          OrdemServico @relation(fields: [ordemServicoId], references: [id], onDelete: Cascade)
+  avarias               Avaria[]
+  pecasDefeito          PecaDefeito[]
+
+  @@map("fotos_vistoria")
+}
+
+model Avaria {
+  id                    String       @id @default(cuid())
+  vistoriaId            String
+  ordemServicoId        String
+  fotoId                String?
+  tipo                  String
+  local                 String
+  gravidade             String       @default("Leve")
+  descricao             String?
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  vistoria              Vistoria     @relation(fields: [vistoriaId], references: [id], onDelete: Cascade)
+  ordemServico          OrdemServico @relation(fields: [ordemServicoId], references: [id], onDelete: Cascade)
+  foto                  FotoVistoria? @relation(fields: [fotoId], references: [id], onDelete: SetNull)
+
+  @@map("avarias")
+}
+
+model PecaDefeito {
+  id                    String       @id @default(cuid())
+  ordemServicoId        String
+  vistoriaId            String?
+  fotoId                String?
+  nomePeca              String
+  codigoPeca            String?
+  localizacao           String?
+  descricaoDefeito      String?      @db.Text
+  status                String       @default("Identificada")
+  itemPecaOrcamentoId   String?
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  ordemServico          OrdemServico @relation(fields: [ordemServicoId], references: [id], onDelete: Cascade)
+  vistoria              Vistoria?    @relation(fields: [vistoriaId], references: [id], onDelete: SetNull)
+  foto                  FotoVistoria? @relation(fields: [fotoId], references: [id], onDelete: SetNull)
+
+  @@map("pecas_defeito")
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  userEmail   String?
+  action      String   // OFICINA_CREATED, OFICINA_UPDATED, USER_CREATED, etc.
+  entity      String?  // oficina, user, etc.
+  entityId    String?
+  details     String?  @db.Text
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+  @@map("audit_logs")
+}
